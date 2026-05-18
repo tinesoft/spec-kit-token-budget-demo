@@ -1,0 +1,108 @@
+{
+  "name": "spec-kit-token-budget-demo",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {
+      "ppa": true,
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": false,
+      "installOhMyZsh": false,
+      "upgradePackages": true
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12",
+      "toolsToInstall": "uv"
+    }
+  },
+
+  // persist node_modules and AI tool configs between container rebuilds
+  "mounts": [
+    "source=${localWorkspaceFolderBasename}-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
+    "source=claude-config,target=/home/node/.claude,type=volume"
+  ],
+  // Mount parent directory so git worktrees (sibling dirs) are accessible
+  "workspaceMount": "source=${localWorkspaceFolder}/..,target=/workspaces,type=bind,consistency=cached",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+
+  "runArgs": [
+    // set resource limits
+    "--cpus=4",
+    "--memory=4g",
+    "--memory-swap=8g",
+    "--shm-size=2g",
+    "--ulimit=nofile=65535:65535"
+  ],
+  "containerEnv": {
+    "NODE_OPTIONS": "--max-old-space-size=4096"
+  },
+  "containerUser": "node",
+  "updateRemoteUserUID": true,
+  "postCreateCommand": "chmod +x ./.devcontainer/post-create.sh && ./.devcontainer/post-create.sh && git config --global --add safe.directory '*' && (git worktree repair 2>/dev/null || true)",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        //AI Tools
+        "chrisdias.promptboost",
+        //Claude Code
+        "Anthropic.claude-code",
+
+        // Git tools
+        "mhutchie.git-graph",
+        "eamodio.gitlens",
+        // Project tools
+        //"esbenp.prettier-vscode",
+        //"dbaeumer.vscode-eslint",
+        "firsttris.vscode-jest-runner",
+        "ms-playwright.playwright",
+        // IDE tools
+        "usernamehw.errorlens",
+        "anweber.reveal-button",
+        "mutantdino.resourcemonitor"
+      ],
+      "settings": {
+        "debug.javascript.autoAttachFilter": "disabled",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.watcherExclude": {
+          "**/node_modules/**": true,
+          "**/.git/objects/**": true,
+          "**/dist/**": true,
+          "**/build/**": true
+        },
+        "search.exclude": {
+          "**/node_modules": true,
+          "**/dist": true
+        },
+        "nxConsole.generateAiAgentRules": true,
+        "chat.agent.maxRequests": 50,
+        "github.copilot.chat.codesearch.enabled": true,
+        "github.copilot.chat.agent.thinkingTool": true,
+        "chat.tools.terminal.autoApprove": {
+          "curl": true,
+          "wget": true,
+          "find": true,
+          "ls": true,
+          "mkdir": true,
+          "mv": true,
+          "cat": true,
+          "head": true,
+          "tail": true,
+          "echo": true,
+          "grep": true,
+          "sed": true,
+          "awk": true,
+          "jq": true,
+          "\"/^git (status|show\\b.*)$/\"": true,
+          "npm install": true,
+          "npm run": true,
+          "npx": true,
+          "bun install": true,
+          "bun add": true,
+          "bunx": true,
+          "nx": true
+        }
+      }
+    }
+  }
+}
