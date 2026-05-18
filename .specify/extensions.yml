@@ -1,5 +1,6 @@
 installed:
 - git
+- token-budget
 settings:
   auto_execute_hooks: true
 hooks:
@@ -35,6 +36,13 @@ hooks:
     prompt: Commit outstanding changes before planning?
     description: Auto-commit before implementation planning
     condition: null
+  - extension: token-budget
+    command: speckit.token-budget.scope
+    enabled: true
+    optional: true
+    prompt: Scope a focused reading manifest for /speckit.plan?
+    description: ''
+    condition: null
   before_tasks:
   - extension: git
     command: speckit.git.commit
@@ -43,6 +51,13 @@ hooks:
     prompt: Commit outstanding changes before task generation?
     description: Auto-commit before task generation
     condition: null
+  - extension: token-budget
+    command: speckit.token-budget.scope
+    enabled: true
+    optional: true
+    prompt: Scope a focused reading manifest for /speckit.tasks?
+    description: ''
+    condition: null
   before_implement:
   - extension: git
     command: speckit.git.commit
@@ -50,6 +65,13 @@ hooks:
     optional: true
     prompt: Commit outstanding changes before implementation?
     description: Auto-commit before implementation
+    condition: null
+  - extension: token-budget
+    command: speckit.token-budget.scope
+    enabled: true
+    optional: true
+    prompt: Scope a focused reading manifest for /speckit.implement?
+    description: ''
     condition: null
   before_checklist:
   - extension: git
@@ -91,6 +113,13 @@ hooks:
     prompt: Commit specification changes?
     description: Auto-commit after specification
     condition: null
+  - extension: token-budget
+    command: speckit.token-budget.compact
+    enabled: true
+    optional: true
+    prompt: Compact spec.md to reduce tokens for /speckit.plan?
+    description: ''
+    condition: null
   after_clarify:
   - extension: git
     command: speckit.git.commit
@@ -107,6 +136,13 @@ hooks:
     prompt: Commit plan changes?
     description: Auto-commit after implementation planning
     condition: null
+  - extension: token-budget
+    command: speckit.token-budget.compact
+    enabled: true
+    optional: true
+    prompt: Compact plan and design docs to reduce tokens for /speckit.tasks?
+    description: ''
+    condition: null
   after_tasks:
   - extension: git
     command: speckit.git.commit
@@ -114,6 +150,13 @@ hooks:
     optional: true
     prompt: Commit task changes?
     description: Auto-commit after task generation
+    condition: null
+  - extension: token-budget
+    command: speckit.token-budget.compact
+    enabled: true
+    optional: true
+    prompt: Compact tasks.md to reduce tokens for /speckit.implement?
+    description: ''
     condition: null
   after_implement:
   - extension: git

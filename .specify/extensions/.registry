@@ -18,6 +18,23 @@
       },
       "registered_skills": [],
       "installed_at": "2026-05-18T02:35:34.718815+00:00"
+    },
+    "token-budget": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:f6d0575b75218ad5c50c6c958f72edc9dd091c2a62b63c5603b00bd33c81e252",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.token-budget.compact",
+          "speckit.token-budget.scope",
+          "speckit.token-budget.concise",
+          "speckit.token-budget.usage"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-05-18T04:13:33.777014+00:00"
     }
   }
 }
