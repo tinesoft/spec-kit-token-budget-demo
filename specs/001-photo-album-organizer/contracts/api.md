@@ -1,34 +1,23 @@
 # API Contract: Photo Album Organizer
 
 **Branch**: `001-photo-album-organizer` | **Phase**: 1 — Design
-**Base URL**: `/api` (proxied from Vite dev server; served directly by Express in production)
-**Content-Type**: `application/json` for all request/response bodies unless noted
+**Base URL**: `/api` | **Content-Type**: `application/json` (except image endpoint)
 
----
+## Conventions
 
-## Common Conventions
-
-- All timestamps are ISO 8601 strings (e.g., `"2026-05-23T14:30:00.000Z"`).
-- All dates are ISO 8601 date strings `YYYY-MM-DD` (e.g., `"2026-05-23"`).
-- `display_order` values are non-negative integers. Gaps are permitted.
-- Errors always return `{ "error": "<human-readable message>" }`.
-- `400 Bad Request` — invalid input (validation failure).
-- `404 Not Found` — resource does not exist.
-- `500 Internal Server Error` — unexpected server fault.
+- Timestamps: ISO 8601 strings. Dates: `YYYY-MM-DD`.
+- `display_order`: non-negative integer; gaps allowed.
+- Errors: `{ "error": "<message>" }` — `400` validation, `404` not found, `500` server fault.
 
 ---
 
 ## Albums
 
-### List All Albums
+### `GET /api/albums`
 
-```
-GET /api/albums
-```
+List all albums ordered by year DESC, `display_order` ASC.
 
-Returns all albums ordered by year (descending) then `display_order` (ascending). Each album includes its year bucket for client-side grouping and the ID of its cover photo (if any).
-
-**Response `200 OK`**:
+**Response `200`**:
 ```json
 [
   {
@@ -44,284 +33,103 @@ Returns all albums ordered by year (descending) then `display_order` (ascending)
   }
 ]
 ```
+`cover_photo_id` is `null` when album has no photos.
 
-`cover_photo_id` is `null` when the album has no photos.
+### `GET /api/albums/:id`
 
----
+**Response `200`**: Single album object (same shape). `404` if not found.
 
-### Get Single Album
+### `POST /api/albums`
 
-```
-GET /api/albums/:id
-```
+**Body**: `{ "name": "Winter Trip", "date": "2026-01-10" }` — both required.
 
-**Response `200 OK`**: Same shape as a single element from the list response.
+**Response `201`**: Created album (`photo_count: 0`, `cover_photo_id: null`). `400` if validation fails.
 
-**Response `404 Not Found`**:
-```json
-{ "error": "Album not found" }
-```
+### `PATCH /api/albums/:id`
 
----
+Update `name` and/or `date`. At least one required. Changing `date` moves album to correct date group.
 
-### Create Album
+**Body**: `{ "name": "Winter Trip 2026", "date": "2026-01-12" }` (both optional)
 
-```
-POST /api/albums
-```
+**Response `200`**: Updated album. `400` if no fields provided. `404` if not found.
 
-**Request body**:
-```json
-{
-  "name": "Winter Trip",
-  "date": "2026-01-10"
-}
-```
+### `DELETE /api/albums/:id`
 
-- `name`: required, non-empty string.
-- `date`: required, valid ISO 8601 date string.
+Cascade-deletes album and all photos. Physical files are **not** deleted.
 
-**Response `201 Created`**: Created album object (same shape as list item, `photo_count: 0`, `cover_photo_id: null`).
+**Response `204`** (empty). `404` if not found.
 
-**Response `400 Bad Request`**:
-```json
-{ "error": "name is required and must not be empty" }
-```
+### `PATCH /api/albums/reorder`
 
----
+Batch-update `display_order` for all albums in a date group.
 
-### Update Album
+**Body**: `{ "order": [3, 7, 1, 5] }` — all album IDs for the affected year group, in desired sequence.
 
-```
-PATCH /api/albums/:id
-```
-
-Updates `name` and/or `date`. Both fields are optional; at least one must be provided.
-
-**Request body** (all fields optional):
-```json
-{
-  "name": "Winter Trip 2026",
-  "date": "2026-01-12"
-}
-```
-
-- Changing `date` causes the album to move to a different date group on the main page (handled client-side by re-rendering).
-
-**Response `200 OK`**: Updated album object.
-
-**Response `400 Bad Request`**:
-```json
-{ "error": "At least one of name or date must be provided" }
-```
-
-**Response `404 Not Found`**:
-```json
-{ "error": "Album not found" }
-```
-
----
-
-### Delete Album
-
-```
-DELETE /api/albums/:id
-```
-
-Deletes the album and all its photos (cascade). The physical image files on disk are **not** deleted.
-
-**Response `204 No Content`**: Empty body.
-
-**Response `404 Not Found`**:
-```json
-{ "error": "Album not found" }
-```
-
----
-
-### Reorder Albums
-
-```
-PATCH /api/albums/reorder
-```
-
-Updates `display_order` for a set of albums within the same date group. All provided IDs must belong to the same year group.
-
-**Request body**:
-```json
-{
-  "order": [3, 7, 1, 5]
-}
-```
-
-`order`: array of album IDs in the desired sequence (first = lowest `display_order`). Must contain all album IDs for the affected year group.
-
-**Response `200 OK`**:
-```json
-{ "updated": 4 }
-```
-
-**Response `400 Bad Request`**:
-```json
-{ "error": "order must be a non-empty array of album IDs" }
-```
+**Response `200`**: `{ "updated": 4 }`. `400` if array is empty or invalid.
 
 ---
 
 ## Photos
 
-### List Photos in Album
+### `GET /api/albums/:id/photos`
 
-```
-GET /api/albums/:id/photos
-```
+List photos in album ordered by `display_order` ASC. (`file_path` omitted from response.)
 
-Returns all photos in the album ordered by `display_order` ascending.
-
-**Response `200 OK`**:
+**Response `200`**:
 ```json
 [
-  {
-    "id": 17,
-    "album_id": 3,
-    "filename": "IMG_4521.jpg",
-    "display_order": 0,
-    "added_at": "2025-07-15T10:05:00.000Z"
-  }
+  { "id": 17, "album_id": 3, "filename": "IMG_4521.jpg", "display_order": 0, "added_at": "..." }
 ]
 ```
+`404` if album not found.
 
-`file_path` is intentionally omitted from the response for security (not needed by the client; images are accessed via `/api/images/:id`).
+### `POST /api/albums/:id/photos`
 
-**Response `404 Not Found`**:
-```json
-{ "error": "Album not found" }
-```
+Register local image files with the album. Files are not moved or copied.
 
----
+**Body**: `{ "paths": ["/Users/alice/Pictures/IMG_4521.jpg"] }` — required, non-empty array of absolute paths. Each path validated to exist and have an accepted extension (`.jpg`, `.jpeg`, `.png`, `.gif`, `.webp`).
 
-### Add Photo to Album
-
-```
-POST /api/albums/:id/photos
-```
-
-Registers one or more local image files with the album. The files must already exist on the local filesystem; they are not moved or copied.
-
-**Request body**:
+**Response `201`**:
 ```json
 {
-  "paths": [
-    "/Users/alice/Pictures/IMG_4521.jpg",
-    "/Users/alice/Pictures/IMG_4522.jpg"
-  ]
-}
-```
-
-- `paths`: required, non-empty array of absolute filesystem paths.
-- Each path is validated to exist and to have an accepted image extension (`.jpg`, `.jpeg`, `.png`, `.gif`, `.webp`).
-
-**Response `201 Created`**:
-```json
-{
-  "added": [
-    { "id": 17, "album_id": 3, "filename": "IMG_4521.jpg", "display_order": 0, "added_at": "..." },
-    { "id": 18, "album_id": 3, "filename": "IMG_4522.jpg", "display_order": 1, "added_at": "..." }
-  ],
+  "added": [{ "id": 17, "album_id": 3, "filename": "IMG_4521.jpg", "display_order": 0, "added_at": "..." }],
   "rejected": []
 }
 ```
+Invalid paths appear in `rejected`: `{ "path": "...", "reason": "Unsupported file type" }`. `400` if all paths rejected.
 
-If some paths are invalid, they appear in `rejected`:
-```json
-{
-  "added": [...],
-  "rejected": [
-    { "path": "/Users/alice/Documents/report.pdf", "reason": "Unsupported file type" }
-  ]
-}
-```
+### `DELETE /api/photos/:id`
 
-If **all** paths are rejected, the response is `400 Bad Request` with the full `rejected` list.
+Remove photo record. Physical file is **not** deleted.
 
----
+**Response `204`** (empty). `404` if not found.
 
-### Delete Photo
+### `PATCH /api/albums/:id/photos/reorder`
 
-```
-DELETE /api/photos/:id
-```
+Batch-update `display_order` for all photos in album.
 
-Removes the photo record from the database. The physical file on disk is **not** deleted.
+**Body**: `{ "order": [18, 17, 20, 19] }` — must contain all photo IDs for the album.
 
-**Response `204 No Content`**: Empty body.
-
-**Response `404 Not Found`**:
-```json
-{ "error": "Photo not found" }
-```
-
----
-
-### Reorder Photos in Album
-
-```
-PATCH /api/albums/:id/photos/reorder
-```
-
-Updates `display_order` for all photos in the album.
-
-**Request body**:
-```json
-{
-  "order": [18, 17, 20, 19]
-}
-```
-
-`order`: array of photo IDs in the desired sequence. Must contain all photo IDs for the album.
-
-**Response `200 OK`**:
-```json
-{ "updated": 4 }
-```
-
-**Response `400 Bad Request`**:
-```json
-{ "error": "order must contain all photo IDs for this album" }
-```
+**Response `200`**: `{ "updated": 4 }`. `400` if order is incomplete.
 
 ---
 
 ## Images
 
-### Serve Image File
+### `GET /api/images/:id`
 
-```
-GET /api/images/:id
-```
+Stream the image file for photo `:id`. `Content-Type` set by file extension.
 
-Reads the `file_path` for photo `:id` from the database and streams the file to the client. The `Content-Type` header is set based on the file extension.
-
-This is the only endpoint that returns non-JSON content.
-
-**Response `200 OK`**: Binary image data with appropriate `Content-Type` (e.g., `image/jpeg`).
-
-**Response `404 Not Found`**:
-```json
-{ "error": "Photo not found" }
-```
-
-**Response `500 Internal Server Error`** (file exists in DB but not on disk):
-```json
-{ "error": "Image file not accessible" }
-```
+**Response `200`**: Binary image data. `404` if photo not in DB. `500` if file not accessible on disk.
 
 ---
 
 ## Error Reference
 
-| HTTP Status | When |
-|-------------|------|
-| 400 | Validation failure (missing required field, invalid format, wrong type) |
-| 404 | Resource (album or photo) does not exist |
+| Status | When |
+|--------|------|
+| 400 | Validation failure (missing field, invalid format, wrong type) |
+| 404 | Album or photo does not exist |
 | 500 | Unhandled server error or filesystem access failure |
+
+<!-- token-budget: compacted (level=medium) on 2026-05-23; original at api.full.md -->

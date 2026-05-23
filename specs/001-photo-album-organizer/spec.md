@@ -1,12 +1,9 @@
 # Feature Specification: Photo Album Organizer
 
 **Feature Branch**: `001-photo-album-organizer`
+**Created**: 2026-05-23 | **Status**: Draft
 
-**Created**: 2026-05-23
-
-**Status**: Draft
-
-**Input**: User description: "Build an application that can help me organize my photos in separate photo albums. Albums are grouped by date and can be re-organized by dragging and dropping on the main page. Albums are never in other nested albums. Within each album, photos are previewed in a tile-like interface."
+**Input**: "Build an application that can help me organize my photos in separate photo albums. Albums are grouped by date and can be re-organized by dragging and dropping on the main page. Albums are never in other nested albums. Within each album, photos are previewed in a tile-like interface."
 
 ## Clarifications
 
@@ -21,98 +18,88 @@
 
 ### User Story 1 - Browse and View Albums (Priority: P1)
 
-A user opens the application and sees all their photo albums on the main page. Albums are displayed grouped by date (year or month), showing a cover thumbnail and the album name. The user can click into any album to see its photos displayed in a tile grid.
+User opens the app and sees all albums grouped by date, each showing a cover thumbnail and name. Clicking an album shows photos in a tile grid. Clicking a photo tile opens a full-screen lightbox with prev/next navigation.
 
-**Why this priority**: This is the core read experience — the most fundamental value of a photo organizer is being able to see and browse organized collections.
+**Why this priority**: Core read experience; fundamental value of the organizer.
 
-**Independent Test**: Can be fully tested by loading the app with pre-existing albums, verifying grouping by date, and clicking into one album to confirm tile photo previews appear.
+**Independent Test**: Load app with albums, verify date grouping, click album for tile grid, click tile for lightbox.
 
 **Acceptance Scenarios**:
 
-1. **Given** the app has existing albums, **When** the user opens the main page, **Then** all albums are visible, grouped by date period (e.g., year or month), each showing a cover image and album name.
-2. **Given** the main page, **When** the user clicks an album, **Then** the album opens and displays all photos inside it as tiles in a grid layout.
+1. **Given** the app has existing albums, **When** the user opens the main page, **Then** all albums are visible, grouped by date period, each showing a cover image and album name.
+2. **Given** the main page, **When** the user clicks an album, **Then** the album opens and displays all photos as tiles in a grid layout.
 3. **Given** an album with many photos, **When** the user views the album, **Then** photos are displayed as evenly sized tiles that fill available space.
 4. **Given** the album tile view, **When** the user clicks a photo tile, **Then** a full-screen lightbox overlay opens showing the photo, with prev/next navigation and a close control.
 5. **Given** the lightbox is open, **When** the user navigates to the next or previous photo, **Then** the adjacent photo in the album's current order is displayed.
 
----
-
 ### User Story 2 - Reorder Albums by Drag and Drop (Priority: P2)
 
-A user on the main page wants to change the order albums appear within a date group. They drag an album card and drop it to a new position. The new order persists across page reloads.
+User drags an album card to a new position within its date group on the main page. The new order persists across reloads.
 
-**Why this priority**: The drag-and-drop reorganization is the primary differentiator from a read-only gallery — it enables personalized curation.
+**Why this priority**: Primary differentiator from a read-only gallery; enables personalized curation.
 
-**Independent Test**: Can be fully tested by dragging an album to a new position and reloading the page to confirm the order is saved.
+**Independent Test**: Drag album to new position, reload page, confirm order is saved.
 
 **Acceptance Scenarios**:
 
-1. **Given** the main page with multiple albums, **When** the user drags an album to a new position, **Then** the album moves to that position and the other albums reflow accordingly.
+1. **Given** the main page with multiple albums, **When** the user drags an album to a new position, **Then** the album moves there and other albums reflow.
 2. **Given** a repositioned album, **When** the user reloads the page, **Then** the custom order is preserved.
-3. **Given** an album being dragged, **When** dragging is in progress, **Then** a visible drag indicator (shadow or placeholder) shows the drop target position.
-4. **Given** albums grouped by different date periods, **When** the user drops an album into a different date group's area, **Then** the album remains in its original date group (ordering is within-group only).
-
----
+3. **Given** an album being dragged, **When** dragging is in progress, **Then** a visible drag indicator shows the drop target position.
+4. **Given** albums in different date groups, **When** the user drops an album into a different group's area, **Then** the album remains in its original date group.
 
 ### User Story 3 - Create and Edit Albums (Priority: P3)
 
-A user wants to create a new photo album, giving it a name. The album is associated with a date (defaulting to today) and appears on the main page in the appropriate date group. The user can also edit an existing album's name or date at any time.
+User creates a new album with a name and date (default today). User can also rename an existing album or change its date.
 
-**Why this priority**: Without the ability to create albums, the application is view-only. This is core to the "organize" goal but secondary to the browsing/reordering experience.
+**Why this priority**: Core to the "organize" goal; without creation the app is view-only.
 
-**Independent Test**: Can be fully tested by creating a new album, verifying it appears on the main page under the correct date group.
+**Independent Test**: Create album, verify it appears in correct date group; rename it, verify update.
 
 **Acceptance Scenarios**:
 
-1. **Given** the main page, **When** the user initiates album creation and provides a name, **Then** a new empty album is created and visible in the main page under the correct date group.
+1. **Given** the main page, **When** the user initiates album creation and provides a name, **Then** a new empty album appears in the correct date group.
 2. **Given** a new album form, **When** no name is provided, **Then** the system prevents creation and shows a validation message.
-3. **Given** a new album form, **When** a date is not explicitly chosen, **Then** today's date is used by default.
-4. **Given** an existing album, **When** the user renames it, **Then** the new name appears on the album card and within the album view.
+3. **Given** a new album form, **When** a date is not chosen, **Then** today's date is used by default.
+4. **Given** an existing album, **When** the user renames it, **Then** the new name appears on the card and within the album view.
 5. **Given** an existing album, **When** the user changes its date, **Then** the album moves to the correct date group on the main page.
 
----
+### User Story 4 - Add and Reorder Photos (Priority: P4)
 
-### User Story 4 - Add Photos to an Album (Priority: P4)
+User opens an album and adds image files by selecting local paths. Photos appear as tiles immediately. User can also reorder photo tiles via drag and drop.
 
-A user opens an album and uploads one or more photos from their device. The newly added photos immediately appear as tiles in the album's grid view. The user can also reorder photos within the album by dragging and dropping tiles.
+**Why this priority**: Essential for a functional organizer; requires P1–P3 infrastructure.
 
-**Why this priority**: Adding photos is essential for a functional organizer, but the browsing and structuring features (P1–P3) are prerequisite to having something meaningful to add photos into.
-
-**Independent Test**: Can be fully tested by uploading photos into an album and verifying tiles appear immediately.
+**Independent Test**: Upload photos, verify tiles appear; drag a tile to new position, reload, confirm order.
 
 **Acceptance Scenarios**:
 
-1. **Given** an open album, **When** the user selects one or more image files to upload, **Then** the photos are added to the album and appear as new tiles in the grid.
-2. **Given** an upload in progress, **When** the upload completes, **Then** the new photos are visible without requiring a page reload.
-3. **Given** a non-image file selected, **When** the user attempts to upload it, **Then** the system rejects the file and shows a descriptive error message.
-4. **Given** an album with multiple photos, **When** the user drags a photo tile to a new position, **Then** the photo moves to that position and the new order persists across page reloads.
-
----
+1. **Given** an open album, **When** the user selects image files to add, **Then** the photos appear as new tiles in the grid.
+2. **Given** an upload in progress, **When** complete, **Then** new photos are visible without a page reload.
+3. **Given** a non-image file selected, **When** the user attempts to add it, **Then** the system rejects the file and shows a descriptive error message.
+4. **Given** an album with multiple photos, **When** the user drags a photo tile to a new position, **Then** the photo moves there and the new order persists across reloads.
 
 ### User Story 5 - Delete a Photo or Album (Priority: P5)
 
-A user removes a photo from an album or deletes an entire album. Deleted content is removed permanently.
+User permanently removes a photo from an album, or deletes an entire album (including all its photos), after confirming.
 
-**Why this priority**: Cleanup capability is important for ongoing organization but is not needed to deliver core value.
+**Why this priority**: Cleanup capability; not needed for core value delivery.
 
-**Independent Test**: Can be fully tested by deleting a photo from an album and deleting an entire album, confirming they no longer appear.
+**Independent Test**: Delete a photo, confirm tile removed; delete an album, confirm it's gone from main page.
 
 **Acceptance Scenarios**:
 
-1. **Given** an open album, **When** the user deletes a photo, **Then** that photo's tile is removed from the grid.
-2. **Given** the main page, **When** the user deletes an album, **Then** the album card disappears from the main page.
+1. **Given** an open album, **When** the user deletes a photo, **Then** that tile is removed from the grid.
+2. **Given** the main page, **When** the user deletes an album, **Then** the album card disappears.
 3. **Given** an album with photos, **When** the user deletes the album, **Then** all photos within it are also permanently removed.
 4. **Given** a delete action, **When** triggered, **Then** the user is asked to confirm before deletion proceeds.
 
----
-
 ### Edge Cases
 
-- What happens when an album has no photos? The album tile still appears on the main page with a placeholder cover image.
-- What happens when the user drags an album but releases it outside a valid drop zone? The album returns to its original position.
-- What happens when two albums have the exact same date? Both appear in the same date group, ordered by the user's custom arrangement.
-- What happens when a photo fails to upload (e.g., network interruption)? The system shows an error message and does not add a broken tile.
-- What happens when an album name is very long? The name is truncated with an ellipsis in the card view, with the full name accessible on hover or within the album.
+- Album with no photos: still displayed with a placeholder cover image.
+- Drag released outside a valid drop zone: album returns to its original position.
+- Two albums with the same date: both appear in the same group, ordered by custom arrangement.
+- Photo upload failure (e.g., network interruption): error shown, no broken tile added.
+- Very long album name: truncated with ellipsis in card view; full name accessible on hover or inside the album.
 
 ## Requirements *(mandatory)*
 
@@ -134,34 +121,36 @@ A user removes a photo from an album or deletes an entire album. Deleted content
 - **FR-014**: Destructive actions (photo/album deletion) MUST require user confirmation before proceeding.
 - **FR-015**: Albums with no photos MUST still be displayed with a placeholder cover image.
 - **FR-016**: Users MUST be able to reorder photos within an album via drag and drop, and the custom photo order MUST be persisted.
-- **FR-019**: Users MUST be able to rename an album after creation.
-- **FR-020**: Users MUST be able to change the date associated with an album after creation; doing so MUST move the album to the correct date group on the main page.
 - **FR-017**: Clicking a photo tile MUST open a full-screen lightbox overlay displaying the photo at full size, with navigation controls to move to the previous or next photo in the album.
 - **FR-018**: The lightbox MUST be dismissible (e.g., via a close button, pressing Escape, or clicking outside the photo).
+- **FR-019**: Users MUST be able to rename an album after creation.
+- **FR-020**: Users MUST be able to change the date associated with an album after creation; doing so MUST move the album to the correct date group on the main page.
 
 ### Key Entities
 
-- **Album**: A named collection of photos associated with a date. Has a name, a date, a cover image (auto-selected from first photo or placeholder), and a user-defined ordering position within its date group.
-- **Photo**: An image file belonging to exactly one album. Has source image data, a display thumbnail, an upload timestamp, and a user-defined ordering position within its album.
-- **Date Group**: A logical grouping of albums sharing the same date period (e.g., same year or same month+year). Not a stored entity — derived from album dates at display time.
+- **Album**: Named collection of photos with a date, cover image (first photo by display order, or placeholder), and a display_order position within its date group.
+- **Photo**: Image file reference belonging to exactly one album. Has file_path (absolute), filename, upload timestamp, and display_order within its album.
+- **Date Group**: Derived display concept — computed from album dates at query time (year granularity). Never stored.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Users can view all their albums on the main page in under 2 seconds after the app loads, regardless of the number of albums.
-- **SC-002**: Drag-and-drop reordering completes with visual confirmation within 300 milliseconds of drop, with no page reload required.
+- **SC-001**: Users can view all albums on the main page in under 2 seconds after app load.
+- **SC-002**: Drag-and-drop reordering completes with visual confirmation within 300 milliseconds of drop, without a page reload.
 - **SC-003**: Users can create a new album and have it appear on the main page in under 5 seconds end to end.
-- **SC-004**: A photo upload of a single image completes and the tile appears in the album grid in under 10 seconds on a standard broadband connection.
-- **SC-005**: 95% of first-time users can successfully create an album, add photos, and reorder albums without external help.
-- **SC-006**: Albums and photo tiles render correctly on screen widths ranging from 768px to 2560px (tablet to large desktop).
+- **SC-004**: A single photo upload completes and the tile appears in under 10 seconds on standard broadband.
+- **SC-005**: 95% of first-time users can create an album, add photos, and reorder albums without external help.
+- **SC-006**: Albums and photo tiles render correctly on screen widths from 768px to 2560px.
 
 ## Assumptions
 
-- The application is a single-user app with no authentication — it is openly accessible to anyone who can reach the URL. Authentication is explicitly out of scope for v1.
-- Photos are standard image formats (JPEG, PNG, GIF, WebP); RAW or HEIC format support is out of scope for v1.
-- Albums are grouped by the date assigned to the album (not by photo EXIF metadata dates).
-- Date grouping uses year as the default period (e.g., all albums from 2024 appear in a "2024" group); month-level grouping is a potential future enhancement.
-- The application runs in a web browser; native mobile app support is out of scope for v1.
-- Photo storage is handled by the application backend; no external cloud storage integration (Google Photos, iCloud, etc.) is required for v1.
-- The ordering established by drag and drop is stored server-side so it persists across devices.
+- Single-user app, no authentication — openly accessible to anyone who can reach the URL. Auth is explicitly out of scope for v1.
+- Accepted image formats: JPEG, PNG, GIF, WebP. RAW/HEIC out of scope for v1.
+- Albums are grouped by album date (not photo EXIF metadata).
+- Date grouping is year-level (e.g., all 2024 albums in a "2024" group); month-level is a future enhancement.
+- Web browser only; native mobile app out of scope for v1.
+- Photo storage is local filesystem only; no external cloud integration for v1.
+- Drag-and-drop order is stored server-side and persists across devices.
+
+<!-- token-budget: compacted (level=medium) on 2026-05-23; original at spec.full.md -->
