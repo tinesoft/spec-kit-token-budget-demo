@@ -24,6 +24,12 @@ npm-debug.log*
 dist/
 build/
 
+# Database
+data/albums.db
+
+# Test coverage
+coverage/
+
 # Temp
 *.tmp
 *.temp
