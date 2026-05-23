@@ -25,7 +25,7 @@ dist/
 build/
 
 # Database
-data/albums.db
+data/albums.db*
 
 # Test coverage
 coverage/
